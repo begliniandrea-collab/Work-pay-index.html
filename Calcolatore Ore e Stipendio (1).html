@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>WorkPay Pro - Calcolo Ore e Stipendio (Offline Ready)</title>
+
+    <!-- Meta Tag PWA & Schermata Home (iOS / Android / Desktop) -->
+    <meta name="application-name" content="WorkPay Pro">
+    <meta name="apple-mobile-web-app-title" content="WorkPay Pro">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e293b">
+    <meta name="description" content="WorkPay Pro: calcolatore professionale di ore di lavoro, straordinari, notturni, festivi, ferie e stipendio.">
+
+    <!-- Icone App Personalizzate (SVG Inline compatibile 100% offline) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231e3a5f'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='50%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23ca8a04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Ccircle cx='220' cy='256' r='135' fill='%23ffffff' stroke='url(%23gold)' stroke-width='22'/%3E%3Cline x1='220' y1='256' x2='220' y2='175' stroke='%230f172a' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='220' y1='256' x2='285' y2='215' stroke='%230f172a' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M415 165 A115 115 0 1 0 415 347' fill='none' stroke='url(%23gold)' stroke-width='36' stroke-linecap='round'/%3E%3Cline x1='280' y1='235' x2='395' y2='235' stroke='url(%23gold)' stroke-width='24' stroke-linecap='round'/%3E%3Cline x1='280' y1='280' x2='385' y2='280' stroke='url(%23gold)' stroke-width='24' stroke-linecap='round'/%3E%3Crect x='172' y='362' width='96' height='36' rx='10' fill='%230f172a'/%3E%3Ctext x='220' y='387' font-family='sans-serif' font-weight='800' font-size='22' fill='%23ffffff' text-anchor='middle'%3EPRO%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="apple-touch-icon-link" href="">
+    <link rel="manifest" id="pwa-manifest-link" href="">
+    <style>
+        /* Reset & Design Tokens (100% Autonomo / Offline) */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-input: #f8fafc;
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-input: #cbd5e1;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --primary-text: #4f46e5;
+            --emerald: #059669;
+            --emerald-bg: #ecfdf5;
+            --amber: #d97706;
+            --amber-bg: #fffbeb;
+            --rose: #e11d48;
+            --rose-bg: #fff1f2;
+            --purple: #7c3aed;
+            --purple-bg: #f5f3ff;
+            --indigo: #4f46e5;
+            --indigo-bg: #eef2ff;
+            --pink: #db2777;
+            --pink-bg: #fdf2f8;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(79, 70, 229, 0.25);
+        }
+
+        html.dark {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-subtle: #334155;
+            --bg-input: rgba(51, 65, 85, 0.5);
+            --text-main: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-input: #475569;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: rgba(99, 102, 241, 0.15);
+            --primary-text: #818cf8;
+            --emerald: #34d399;
+            --emerald-bg: rgba(6, 78, 59, 0.35);
+            --amber: #fbbf24;
+            --amber-bg: rgba(120, 53, 15, 0.35);
+            --rose: #fb7185;
+            --rose-bg: rgba(136, 19, 55, 0.35);
+            --purple: #a78bfa;
+            --purple-bg: rgba(76, 29, 149, 0.35);
+            --indigo: #818cf8;
+            --indigo-bg: rgba(49, 46, 129, 0.45);
+            --pink: #f472b6;
+            --pink-bg: rgba(131, 24, 67, 0.35);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.2s, color 0.2s;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Icone SVG inline */
+        .icon {
+            width: 1.15em;
+            height: 1.15em;
+            display: inline-block;
+            vertical-align: -0.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .icon-lg { width: 1.35em; height: 1.35em; }
+        .icon-xl { width: 1.75em; height: 1.75em; }
+
+        /* Layout Containers */
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        @media (min-width: 640px) { .container { padding: 0 1.5rem; } }
+
+        /* Header */
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+        .header-inner {
+            height: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .brand-logo {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            background-color: #4f46e5;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+        .brand-title span { color: var(--primary-text); }
+        .brand-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: none;
+        }
+        @media (min-width: 640px) { .brand-sub { display: block; } }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        @media (min-width: 640px) { .header-actions { gap: 0.65rem; } }
+
+        /* Buttons & Inputs */
+        button, input, select {
+            font-family: inherit;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-subtle {
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            padding: 0.5rem 0.65rem;
+            font-size: 0.75rem;
+        }
+        .btn-subtle:hover { filter: brightness(0.94); }
+        html.dark .btn-subtle:hover { filter: brightness(1.15); }
+
+        .btn-primary {
+            background-color: #4f46e5;
+            color: #ffffff;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .btn-primary:hover { background-color: #4338ca; }
+
+        .btn-emerald {
+            background-color: var(--emerald-bg);
+            color: var(--emerald);
+            padding: 0.45rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        .btn-danger {
+            background-color: #e11d48;
+            color: #ffffff;
+            padding: 0.6rem 1rem;
+            font-size: 0.875rem;
+        }
+        .btn-danger:hover { background-color: #be123c; }
+
+        .btn-text-danger {
+            background: transparent;
+            color: var(--rose);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .btn-text-danger:hover { text-decoration: underline; }
+
+        .hide-mobile { display: none; }
+        @media (min-width: 768px) { .hide-mobile { display: inline; } }
+
+        .input-control {
+            width: 100%;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-input);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            padding: 0.6rem 0.85rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .input-control:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+        }
+        .month-input {
+            background-color: var(--bg-subtle);
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Main & Grids */
+        main {
+            flex-grow: 1;
+            padding-top: 1.5rem;
+            padding-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (min-width: 1024px) {
+            .main-grid { grid-template-columns: 5fr 7fr; }
+        }
+
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+        @media (min-width: 640px) { .card { padding: 1.5rem; } }
+
+        .card-hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #ffffff;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+        .card-hero .kpi-label { color: #e0e7ff; }
+        .kpi-value {
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            line-height: 1.2;
+        }
+        .card-hero .kpi-value { font-size: 1.85rem; }
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 0.25rem 0.65rem;
+            border-radius: 0.5rem;
+            color: #eef2ff;
+        }
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .kpi-icon-box {
+            padding: 0.6rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Forms & Checkboxes */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+        }
+        @media (min-width: 480px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+        .grid-2-always {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.85rem;
+        }
+        .col-span-2 { grid-column: span 2; }
+
+        .field-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+        .divider-top {
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .check-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .check-card:hover { background-color: var(--bg-subtle); }
+        .check-card-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+        .check-card input[type="checkbox"] {
+            width: 1.05rem;
+            height: 1.05rem;
+            accent-color: #4f46e5;
+            cursor: pointer;
+        }
+
+        /* Breakdown Cards */
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        @media (min-width: 640px) { .breakdown-grid { grid-template-columns: repeat(2, 1fr); } }
+        .breakdown-item {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        /* Table */
+        .table-card {
+            padding: 0;
+            overflow: hidden;
+        }
+        .table-header-bar {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        @media (min-width: 640px) { .table-header-bar { padding: 1.25rem 1.5rem; } }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th {
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+            vertical-align: top;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background-color: var(--bg-input); }
+
+        .badge-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.15rem 0.5rem;
+            border-radius: 0.4rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-indigo { background: var(--indigo-bg); color: var(--indigo); }
+        .badge-rose   { background: var(--rose-bg);   color: var(--rose); }
+        .badge-amber  { background: var(--amber-bg);  color: var(--amber); }
+        .badge-purple { background: var(--purple-bg); color: var(--purple); }
+        .badge-pink   { background: var(--pink-bg);   color: var(--pink); }
+        .badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
+
+        .btn-icon-del {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.45rem;
+            border-radius: 0.5rem;
+        }
+        .btn-icon-del:hover {
+            color: var(--rose);
+            background-color: var(--rose-bg);
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+        .empty-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+            margin: 0 auto 0.75rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modal & Toast */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            max-width: 26rem;
+            width: 100%;
+            padding: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.65rem;
+            margin-top: 1.25rem;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            pointer-events: auto;
+            transition: opacity 0.25s, transform 0.25s;
+        }
+        .toast-success { background-color: #059669; }
+        .toast-error   { background-color: #e11d48; }
+        .toast-info    { background-color: #334155; }
+
+        /* Footer */
+        footer {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 0;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .footer-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            .footer-inner { flex-direction: row; text-align: left; }
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .rotate-180 { transform: rotate(180deg); }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .nowrap { white-space: nowrap; }
+    </style>
+</head>
+<body>
+
+    <!-- Notifica Toast -->
+    <div id="toast-container"></div>
+
+    <!-- Input nascosto per importazione file JSON -->
+    <input type="file" id="json-file-input" accept=".json,application/json" class="hidden">
+
+    <!-- Modale di Conferma Personalizzata -->
+    <div id="confirm-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display:flex; align-items:center; gap:0.65rem; color:#f59e0b; margin-bottom:0.75rem;">
+                <svg class="icon icon-xl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <h3 style="font-size:1.1rem; font-weight:700; color:var(--text-main);" id="confirm-title">Conferma operazione</h3>
+            </div>
+            <p style="font-size:0.875rem; color:var(--text-secondary);" id="confirm-message">Sei sicuro di voler procedere?</p>
+            <div class="modal-actions">
+                <button id="confirm-cancel" class="btn btn-subtle" style="padding:0.6rem 1rem; font-size:0.875rem;">Annulla</button>
+                <button id="confirm-ok" class="btn btn-danger">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <header>
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">WorkPay <span>Pro</span></h1>
+                    <p class="brand-sub">Gestione Turni & Busta Paga (100% Offline)</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <!-- Pulsanti Backup JSON -->
+                <button id="export-json-btn" title="Esporta backup completo (JSON)" class="btn btn-subtle">
+                    <svg class="icon" style="color:var(--primary-text);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span class="hide-mobile">Esporta JSON</span>
+                </button>
+                <button id="import-json-btn" title="Importa backup (JSON)" class="btn btn-subtle">
+                    <svg class="icon" style="color:var(--emerald);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="hide-mobile">Importa JSON</span>
+                </button>
+
+                <!-- Filtro Mese -->
+                <input type="month" id="month-filter" class="month-input">
+
+                <!-- Toggle Tema -->
+                <button id="theme-toggle" aria-label="Cambia tema" class="btn btn-subtle" style="padding:0.55rem;">
+                    <svg id="icon-moon" class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg id="icon-sun" class="icon hidden" style="color:#fbbf24;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="container">
+
+        <!-- Dashboard Riepilogo (KPI Cards) -->
+        <section class="kpi-grid">
+            <!-- Totale Stipendio Stimato -->
+            <div class="card-hero">
+                <p class="kpi-label">Stipendio Lordo Stimato</p>
+                <h2 class="kpi-value" id="kpi-total-pay">€ 0,00</h2>
+                <div class="hero-pill">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    <span id="kpi-avg-rate">Media: € 0,00 / ora</span>
+                </div>
+            </div>
+
+            <!-- Ore Totali Lavorate -->
+            <div class="card">
+                <div class="kpi-header">
+                    <div>
+                        <p class="kpi-label">Ore Totali</p>
+                        <h2 class="kpi-value" id="kpi-total-hours">0h 00m</h2>
+                    </div>
+                    <div class="kpi-icon-box" style="background:var(--emerald-bg); color:var(--emerald);">
+                        <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                </div>
+                <p class="kpi-sub" id="kpi-days-count">0 turni registrati nel mese</p>
+            </div>
+
+            <!-- Ore Ordinarie vs Maggiorate -->
+            <div class="card">
+                <div class="kpi-header">
+                    <div>
+                        <p class="kpi-label">Ore Maggiorate</p>
+                        <h2 class="kpi-value" id="kpi-extra-hours">0h 00m</h2>
+                    </div>
+                    <div class="kpi-icon-box" style="background:var(--amber-bg); color:var(--amber);">
+                        <svg class="icon icon-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                </div>
+                <p class="kpi-sub" id="kpi-ordinary-hours">Ordinarie: 0h 00m</p>
+            </div>
+
+            <!-- Valore Extra / Maggiorazioni -->
+            <div class="card">
+                <div class="kpi-header">
+                    <div>
+                        <p class="kpi-label">Guadagno Maggiorazioni</p>
+                        <h2 class="kpi-value" style="color:var(--emerald);" id="kpi-bonus-pay">+ € 0,00</h2>
+                    </div>
+                    <div class="kpi-icon-box" style="background:var(--purple-bg); color:var(--purple);">
+                        <svg class="icon icon-lg" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                </div>
+                <p class="kpi-sub">Extra rispetto alla paga base</p>
+            </div>
+        </section>
+
+        <!-- Griglia Principale -->
+        <div class="main-grid">
+            
+            <!-- Colonna Sinistra: Form & Impostazioni -->
+            <div class="col-stack">
+                
+                <!-- Card 1: Aggiungi Turno -->
+                <div class="card">
+                    <h3 class="section-title">
+                        <svg class="icon icon-lg" style="color:var(--primary-text);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        Registra Turno di Lavoro
+                    </h3>
+
+                    <form id="shift-form" class="form-stack">
+                        <div>
+                            <label class="field-label">Tipologia Giornata / Giustificativo</label>
+                            <select id="shift-type" class="input-control" style="font-weight:600;">
+                                <option value="work">Turno di Lavoro Ordinario / Straordinario</option>
+                                <option value="vacation">Ferie Retribuite (100% paga base)</option>
+                                <option value="leave">Permesso Retribuito / ROL (100% paga base)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid-2">
+                            <div>
+                                <label class="field-label">Data</label>
+                                <input type="date" id="shift-date" required class="input-control">
+                            </div>
+                            <div id="break-field-wrap">
+                                <label class="field-label">Pausa non retribuita (min)</label>
+                                <input type="number" id="shift-break" value="0" min="0" max="480" step="5" class="input-control">
+                            </div>
+                            <div id="leave-hours-wrap" class="hidden">
+                                <label class="field-label">Ore Ferie / Permesso</label>
+                                <input type="number" id="shift-leave-hours" value="8" min="0.5" max="24" step="0.5" class="input-control">
+                            </div>
+                        </div>
+
+                        <div id="time-fields-wrap" class="grid-2-always">
+                            <div>
+                                <label class="field-label">Inizio Turno</label>
+                                <input type="time" id="shift-start" value="09:00" required class="input-control">
+                            </div>
+                            <div>
+                                <label class="field-label">Fine Turno</label>
+                                <input type="time" id="shift-end" value="18:00" required class="input-control">
+                            </div>
+                        </div>
+
+                        <!-- Opzioni di Maggiorazione -->
+                        <div class="divider-top" style="display:flex; flex-direction:column; gap:0.75rem;">
+                            <div id="work-rules-wrap" style="display:flex; flex-direction:column; gap:0.75rem;">
+                                <p class="kpi-label">Regole & Maggiorazioni Turno</p>
+                                
+                                <label class="check-card">
+                                    <div class="check-card-left">
+                                        <input type="checkbox" id="auto-night" checked>
+                                        <div>
+                                            <span style="font-size:0.85rem; font-weight:600; display:block;">Calcolo Notturno Automatico</span>
+                                            <span style="font-size:0.75rem; color:var(--text-muted);" id="night-range-label">Applica maggiorazione tra 22:00 e 06:00</span>
+                                        </div>
+                                    </div>
+                                    <svg class="icon icon-lg" style="color:var(--indigo);" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                </label>
+
+                                <label class="check-card">
+                                    <div class="check-card-left">
+                                        <input type="checkbox" id="is-holiday">
+                                        <div>
+                                            <span style="font-size:0.85rem; font-weight:600; display:block;">Giorno Festivo / Domenica</span>
+                                            <span style="font-size:0.75rem; color:var(--text-muted);">Applica maggiorazione festiva su tutto il turno</span>
+                                        </div>
+                                    </div>
+                                    <svg class="icon icon-lg" style="color:var(--rose);" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </label>
+
+                                <div>
+                                    <label class="field-label">Tipo Straordinario (oltre le ore standard)</label>
+                                    <select id="overtime-type" class="input-control">
+                                        <option value="standard">Straordinario Feriale Diurno</option>
+                                        <option value="night">Straordinario Notturno</option>
+                                        <option value="holiday">Straordinario Festivo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="field-label">Note (opzionale)</label>
+                                <input type="text" id="shift-notes" placeholder="Es. Ferie estive, visita medica, ROL..." class="input-control">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <svg class="icon icon-lg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                            Aggiungi Voce al Calcolo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card 2: Configurazione Paga e Percentuali Maggiorazione -->
+                <div class="card">
+                    <button type="button" id="toggle-settings-btn" style="width:100%; background:transparent; border:none; color:inherit; display:flex; align-items:center; justify-content:space-between; cursor:pointer; text-align:left;">
+                        <h3 class="section-title">
+                            <svg class="icon icon-lg" style="color:var(--primary-text);" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                            Tariffe e Maggiorazioni (%)
+                        </h3>
+                        <svg id="settings-caret" class="icon" style="color:var(--text-muted); transition:transform 0.2s;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+
+                    <div id="settings-panel" class="form-stack">
+                        <div class="grid-2-always">
+                            <div>
+                                <label class="field-label">Paga Base Oraria (€)</label>
+                                <input type="number" id="cfg-base-rate" step="0.01" min="0" value="12.50" class="cfg-input input-control" style="font-weight:700;">
+                            </div>
+                            <div>
+                                <label class="field-label">Ore Ordinarie / Giorno</label>
+                                <input type="number" id="cfg-std-hours" step="0.5" min="1" max="24" value="8" class="cfg-input input-control" style="font-weight:700;">
+                            </div>
+                        </div>
+
+                        <div class="grid-2-always divider-top">
+                            <div>
+                                <label class="field-label">Straord. Feriale (+%)</label>
+                                <input type="number" id="cfg-ot-std" step="1" min="0" value="25" class="cfg-input input-control">
+                            </div>
+                            <div>
+                                <label class="field-label">Notturno Ordinario (+%)</label>
+                                <input type="number" id="cfg-night" step="1" min="0" value="20" class="cfg-input input-control">
+                            </div>
+                            <div>
+                                <label class="field-label">Festivo Ordinario (+%)</label>
+                                <input type="number" id="cfg-holiday" step="1" min="0" value="30" class="cfg-input input-control">
+                            </div>
+                            <div>
+                                <label class="field-label">Straord. Notturno (+%)</label>
+                                <input type="number" id="cfg-ot-night" step="1" min="0" value="50" class="cfg-input input-control">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="field-label">Straord. Festivo / Notturno Festivo (+%)</label>
+                                <input type="number" id="cfg-ot-holiday" step="1" min="0" value="60" class="cfg-input input-control">
+                            </div>
+                        </div>
+
+                        <div class="grid-2-always divider-top">
+                            <div>
+                                <label class="field-label">Inizio Fascia Notturna</label>
+                                <input type="time" id="cfg-night-start" value="22:00" class="cfg-input input-control">
+                            </div>
+                            <div>
+                                <label class="field-label">Fine Fascia Notturna</label>
+                                <input type="time" id="cfg-night-end" value="06:00" class="cfg-input input-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonna Destra: Dettaglio Turni e Report -->
+            <div class="col-stack">
+                
+                <!-- Riepilogo Voci Busta Paga -->
+                <div class="card">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:1rem;">
+                        <h3 class="section-title">
+                            <svg class="icon icon-lg" style="color:var(--primary-text);" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Dettaglio Voci Retributive
+                        </h3>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <button id="copy-report-btn" class="btn btn-subtle">
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                Copia Riepilogo
+                            </button>
+                            <button id="export-csv-btn" class="btn btn-emerald">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Esporta CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="breakdown-container" class="breakdown-grid">
+                        <!-- Generato dinamicamente via JS -->
+                    </div>
+                </div>
+
+                <!-- Lista Turni Registrati -->
+                <div class="card table-card">
+                    <div class="table-header-bar">
+                        <div>
+                            <h3 class="section-title">Registro Turni del Mese</h3>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.15rem;">Suddivisione automatica minuto per minuto</p>
+                        </div>
+                        <button id="clear-month-btn" class="btn btn-text-danger">
+                            <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            Svuota mese
+                        </button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data & Orario</th>
+                                    <th>Durata</th>
+                                    <th>Maggiorazioni</th>
+                                    <th class="text-right">Importo</th>
+                                    <th class="text-center">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shifts-table-body">
+                                <!-- Righe generate dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Stato Vuoto -->
+                    <div id="empty-state" class="empty-state hidden">
+                        <div class="empty-icon">
+                            <svg class="icon icon-xl" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                        <h4 style="font-weight:600; font-size:0.95rem;">Nessun turno registrato per questo mese</h4>
+                        <p style="font-size:0.8rem; color:var(--text-muted); max-width:22rem; margin:0.35rem auto 0 auto;">Compila il modulo a sinistra per inserire le tue ore di lavoro e calcolare automaticamente lo stipendio.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <p>WorkPay Pro &copy; 2026 — Calcolo automatico di turni, straordinari, notturni e festivi.</p>
+            <p>100% Autonomo: funziona anche senza connessione Internet.</p>
+        </div>
+    </footer>
+
+    <!-- Logica Applicativa -->
+    <script>
+        /**
+         * Stato globale dell'applicazione e configurazione di default
+         */
+        const STORAGE_KEY_SHIFTS = 'workpay_shifts_v1';
+        const STORAGE_KEY_CONFIG = 'workpay_config_v1';
+        const STORAGE_KEY_THEME  = 'workpay_theme_v1';
+
+        const defaultConfig = {
+            baseRate: 12.50,
+            stdHours: 8,
+            otStdPct: 25,       // Straordinario feriale diurno (+25%)
+            nightPct: 20,       // Notturno ordinario (+20%)
+            holidayPct: 30,     // Festivo ordinario (+30%)
+            otNightPct: 50,     // Straordinario notturno (+50%)
+            otHolidayPct: 60,   // Straordinario festivo (+60%)
+            nightStart: '22:00',
+            nightEnd: '06:00'
+        };
+
+        let config = { ...defaultConfig };
+        let shifts = [];
+
+        /**
+         * Generatore ID compatibile anche in contesti file:// offline senza HTTPS
+         */
+        function generateId() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 9);
+        }
+
+        /**
+         * Inizializzazione al caricamento della pagina
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            initPWAAssets();
+            initTheme();
+            loadData();
+            initDates();
+            bindEvents();
+            renderAll();
+        });
+
+        /**
+         * Genera dinamicamente l'icona PNG ad alta risoluzione (512x512) per iOS/Android
+         * e il Web App Manifest in un unico file 100% autonomo e offline.
+         */
+        function initPWAAssets() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                // Sfondo blu notte arrotondato
+                const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+                bgGrad.addColorStop(0, '#1e3a5f');
+                bgGrad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 512, 512);
+
+                // Gradiente oro per ghiera orologio ed Euro
+                const goldGrad = ctx.createLinearGradient(80, 100, 440, 420);
+                goldGrad.addColorStop(0, '#fde047');
+                goldGrad.addColorStop(0.5, '#eab308');
+                goldGrad.addColorStop(1, '#b45309');
+
+                // Quadrante orologio bianco
+                ctx.beginPath();
+                ctx.arc(215, 256, 132, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 20;
+                ctx.strokeStyle = goldGrad;
+                ctx.stroke();
+
+                // Tacche ore
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 6;
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i * Math.PI) / 6;
+                    ctx.beginPath();
+                    ctx.moveTo(215 + Math.cos(angle) * 102, 256 + Math.sin(angle) * 102);
+                    ctx.lineTo(215 + Math.cos(angle) * 116, 256 + Math.sin(angle) * 116);
+                    ctx.stroke();
+                }
+
+                // Lancette orologio
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(215, 256);
+                ctx.lineTo(175, 195);
+                ctx.stroke();
+
+                ctx.lineWidth = 12;
+                ctx.beginPath();
+                ctx.moveTo(215, 256);
+                ctx.lineTo(285, 200);
+                ctx.stroke();
+
+                // Simbolo Euro dorato a destra
+                ctx.strokeStyle = goldGrad;
+                ctx.lineCap = 'round';
+                ctx.lineWidth = 34;
+                ctx.beginPath();
+                ctx.arc(375, 256, 105, Math.PI * 0.32, Math.PI * 1.68, false);
+                ctx.stroke();
+
+                ctx.lineWidth = 22;
+                ctx.beginPath();
+                ctx.moveTo(265, 234);
+                ctx.lineTo(385, 234);
+                ctx.moveTo(265, 278);
+                ctx.lineTo(375, 278);
+                ctx.stroke();
+
+                // Badge PRO in basso
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(165, 360, 100, 38, 12);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 22px -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('PRO', 215, 380);
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+                const appleIcon = document.getElementById('apple-touch-icon-link');
+                if (appleIcon) appleIcon.href = pngDataUrl;
+
+                // Genera Web App Manifest dinamico
+                const manifest = {
+                    name: 'WorkPay Pro - Calcolo Ore e Stipendio',
+                    short_name: 'WorkPay Pro',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#1e293b',
+                    icons: [
+                        {
+                            src: pngDataUrl,
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+            } catch (e) {
+                console.warn('Inizializzazione icona PWA:', e);
+            }
+        }
+
+        /**
+         * Gestione Tema Chiaro / Scuro
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            const isDark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            applyThemeIcons(isDark);
+        }
+
+        function applyThemeIcons(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+            document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            applyThemeIcons(isDark);
+            localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+        }
+
+        /**
+         * Caricamento e Salvataggio Dati in LocalStorage
+         */
+        function loadData() {
+            try {
+                const savedConfig = localStorage.getItem(STORAGE_KEY_CONFIG);
+                if (savedConfig) {
+                    config = { ...defaultConfig, ...JSON.parse(savedConfig) };
+                }
+                const savedShifts = localStorage.getItem(STORAGE_KEY_SHIFTS);
+                if (savedShifts) {
+                    shifts = JSON.parse(savedShifts);
+                } else {
+                    const today = new Date();
+                    const yyyy = today.getFullYear();
+                    const mm = String(today.getMonth() + 1).padStart(2, '0');
+                    shifts = [
+                        {
+                            id: generateId(),
+                            date: `${yyyy}-${mm}-02`,
+                            start: '09:00',
+                            end: '18:30',
+                            breakMin: 30,
+                            autoNight: true,
+                            isHoliday: false,
+                            overtimeType: 'standard',
+                            notes: 'Turno standard + 1h straordinario'
+                        },
+                        {
+                            id: generateId(),
+                            date: `${yyyy}-${mm}-05`,
+                            start: '18:00',
+                            end: '01:00',
+                            breakMin: 0,
+                            autoNight: true,
+                            isHoliday: false,
+                            overtimeType: 'night',
+                            notes: 'Turno serale/notturno'
+                        }
+                    ];
+                    saveShifts();
+                }
+            } catch (err) {
+                console.error('Errore lettura localStorage:', err);
+                showToast('Errore nel caricamento dei dati salvati', 'error');
+            }
+            populateConfigInputs();
+        }
+
+        function saveConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveShifts() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SHIFTS, JSON.stringify(shifts));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        /**
+         * Impostazione date iniziali (oggi e mese corrente)
+         */
+        function initDates() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+
+            document.getElementById('shift-date').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('month-filter').value = `${yyyy}-${mm}`;
+            checkSundayAutoSelect(`${yyyy}-${mm}-${dd}`);
+        }
+
+        /**
+         * Seleziona automaticamente "Festivo" se la data scelta è domenica
+         */
+        function checkSundayAutoSelect(dateStr) {
+            if (!dateStr) return;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const isSunday = dateObj.getDay() === 0;
+            document.getElementById('is-holiday').checked = isSunday;
+            document.getElementById('overtime-type').value = isSunday ? 'holiday' : 'standard';
+        }
+
+        /**
+         * Popola gli input delle impostazioni dal modello `config`
+         */
+        function populateConfigInputs() {
+            document.getElementById('cfg-base-rate').value = config.baseRate;
+            document.getElementById('cfg-std-hours').value = config.stdHours;
+            document.getElementById('cfg-ot-std').value = config.otStdPct;
+            document.getElementById('cfg-night').value = config.nightPct;
+            document.getElementById('cfg-holiday').value = config.holidayPct;
+            document.getElementById('cfg-ot-night').value = config.otNightPct;
+            document.getElementById('cfg-ot-holiday').value = config.otHolidayPct;
+            document.getElementById('cfg-night-start').value = config.nightStart;
+            document.getElementById('cfg-night-end').value = config.nightEnd;
+            updateNightRangeLabel();
+        }
+
+        function updateNightRangeLabel() {
+            document.getElementById('night-range-label').textContent = 
+                `Applica maggiorazione tra ${config.nightStart} e ${config.nightEnd}`;
+        }
+
+        /**
+         * Binding degli eventi UI
+         */
+        function bindEvents() {
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('month-filter').addEventListener('change', renderAll);
+
+            document.getElementById('shift-date').addEventListener('change', (e) => {
+                checkSundayAutoSelect(e.target.value);
+            });
+
+            document.getElementById('shift-type').addEventListener('change', toggleShiftTypeFields);
+
+            // Esporta e Importa Backup JSON
+            document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+            document.getElementById('import-json-btn').addEventListener('click', () => {
+                document.getElementById('json-file-input').click();
+            });
+            document.getElementById('json-file-input').addEventListener('change', handleJSONImport);
+
+            // Toggle pannello impostazioni
+            document.getElementById('toggle-settings-btn').addEventListener('click', () => {
+                const panel = document.getElementById('settings-panel');
+                const caret = document.getElementById('settings-caret');
+                panel.classList.toggle('hidden');
+                caret.classList.toggle('rotate-180');
+            });
+
+            // Aggiornamento configurazione in tempo reale
+            document.querySelectorAll('.cfg-input').forEach(input => {
+                input.addEventListener('input', () => {
+                    config.baseRate = Math.max(0, parseFloat(document.getElementById('cfg-base-rate').value) || 0);
+                    config.stdHours = Math.max(1, parseFloat(document.getElementById('cfg-std-hours').value) || 8);
+                    config.otStdPct = Math.max(0, parseFloat(document.getElementById('cfg-ot-std').value) || 0);
+                    config.nightPct = Math.max(0, parseFloat(document.getElementById('cfg-night').value) || 0);
+                    config.holidayPct = Math.max(0, parseFloat(document.getElementById('cfg-holiday').value) || 0);
+                    config.otNightPct = Math.max(0, parseFloat(document.getElementById('cfg-ot-night').value) || 0);
+                    config.otHolidayPct = Math.max(0, parseFloat(document.getElementById('cfg-ot-holiday').value) || 0);
+                    config.nightStart = document.getElementById('cfg-night-start').value || '22:00';
+                    config.nightEnd = document.getElementById('cfg-night-end').value || '06:00';
+                    
+                    document.getElementById('shift-leave-hours').value = config.stdHours;
+                    updateNightRangeLabel();
+                    saveConfig();
+                    renderAll();
+                });
+            });
+
+            // Invio nuovo turno
+            document.getElementById('shift-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addShift();
+            });
+
+            // Svuota mese corrente
+            document.getElementById('clear-month-btn').addEventListener('click', () => {
+                const selectedMonth = document.getElementById('month-filter').value;
+                const monthShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+                if (monthShifts.length === 0) {
+                    showToast('Nessun turno da eliminare in questo mese.', 'info');
+                    return;
+                }
+                openConfirmModal(
+                    'Elimina tutti i turni del mese',
+                    `Vuoi davvero eliminare tutti i ${monthShifts.length} turni registrati per ${selectedMonth}? L'operazione è irreversibile.`,
+                    () => {
+                        shifts = shifts.filter(s => !s.date.startsWith(selectedMonth));
+                        saveShifts();
+                        renderAll();
+                        showToast('Turni del mese eliminati.', 'success');
+                    }
+                );
+            });
+
+            document.getElementById('copy-report-btn').addEventListener('click', copySummaryToClipboard);
+            document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+        }
+
+        /**
+         * Mostra/Nasconde i campi in base a Lavoro vs Ferie/Permessi
+         */
+        function toggleShiftTypeFields() {
+            const type = document.getElementById('shift-type').value;
+            const isWork = type === 'work';
+
+            document.getElementById('break-field-wrap').classList.toggle('hidden', !isWork);
+            document.getElementById('time-fields-wrap').classList.toggle('hidden', !isWork);
+            document.getElementById('work-rules-wrap').classList.toggle('hidden', !isWork);
+            document.getElementById('leave-hours-wrap').classList.toggle('hidden', isWork);
+
+            // Rimuove o ripristina 'required' sugli input orari per evitare blocchi del form
+            document.getElementById('shift-start').required = isWork;
+            document.getElementById('shift-end').required = isWork;
+
+            if (!isWork) {
+                document.getElementById('shift-leave-hours').value = config.stdHours;
+            }
+        }
+
+        /**
+         * Esporta l'intero database (configurazione + turni) in JSON
+         */
+        function exportJSON() {
+            const backupData = {
+                app: 'WorkPay Pro',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                config: config,
+                shifts: shifts
+            };
+
+            const jsonStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.download = `WorkPay_Backup_${today}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON scaricato!', 'success');
+        }
+
+        /**
+         * Importa e ripristina un backup JSON selezionato dall'utente
+         */
+        function handleJSONImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.shifts)) {
+                        showToast('File JSON non valido o danneggiato.', 'error');
+                        return;
+                    }
+                    openConfirmModal(
+                        'Ripristina Backup JSON',
+                        `Trovati ${parsed.shifts.length} turni nel backup. Vuoi sostituire i dati attuali con quelli del file?`,
+                        () => {
+                            if (parsed.config) {
+                                config = { ...defaultConfig, ...parsed.config };
+                                saveConfig();
+                                populateConfigInputs();
+                            }
+                            shifts = parsed.shifts;
+                            saveShifts();
+                            renderAll();
+                            showToast('Backup ripristinato con successo!', 'success');
+                        }
+                    );
+                } catch (err) {
+                    showToast('Errore nella lettura del file JSON.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * Aggiunge un nuovo turno o giustificativo (Ferie / Permesso)
+         */
+        function addShift() {
+            const type = document.getElementById('shift-type').value;
+            const date = document.getElementById('shift-date').value;
+            const notes = document.getElementById('shift-notes').value.trim();
+
+            if (!date) {
+                showToast('Seleziona una data valida.', 'error');
+                return;
+            }
+
+            let newShift;
+
+            if (type === 'work') {
+                const start = document.getElementById('shift-start').value;
+                const end = document.getElementById('shift-end').value;
+                const breakMin = Math.max(0, parseInt(document.getElementById('shift-break').value, 10) || 0);
+                const autoNight = document.getElementById('auto-night').checked;
+                const isHoliday = document.getElementById('is-holiday').checked;
+                const overtimeType = document.getElementById('overtime-type').value;
+
+                if (!start || !end) {
+                    showToast('Compila orario di inizio e fine.', 'error');
+                    return;
+                }
+
+                newShift = {
+                    id: generateId(),
+                    type: 'work',
+                    date,
+                    start,
+                    end,
+                    breakMin,
+                    autoNight,
+                    isHoliday,
+                    overtimeType,
+                    notes
+                };
+            } else {
+                const leaveHours = Math.max(0.5, parseFloat(document.getElementById('shift-leave-hours').value) || config.stdHours);
+                newShift = {
+                    id: generateId(),
+                    type,
+                    date,
+                    start: '00:00',
+                    end: '00:00',
+                    breakMin: 0,
+                    leaveMinutes: Math.round(leaveHours * 60),
+                    autoNight: false,
+                    isHoliday: false,
+                    overtimeType: 'standard',
+                    notes
+                };
+            }
+
+            const calc = calculateShiftBreakdown(newShift);
+            if (calc.totalMinutes <= 0) {
+                showToast('La durata netta deve essere superiore a 0 minuti.', 'error');
+                return;
+            }
+
+            shifts.push(newShift);
+            shifts.sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
+            saveShifts();
+
+            const shiftMonth = date.substring(0, 7);
+            document.getElementById('month-filter').value = shiftMonth;
+            document.getElementById('shift-notes').value = '';
+
+            renderAll();
+            showToast(type === 'work' ? 'Turno registrato e calcolato!' : 'Ferie/Permesso aggiunto al mese!', 'success');
+        }
+
+        /**
+         * Elimina un singolo turno
+         */
+        function deleteShift(id) {
+            openConfirmModal(
+                'Elimina turno',
+                'Vuoi rimuovere questo turno dal registro?',
+                () => {
+                    shifts = shifts.filter(s => s.id !== id);
+                    saveShifts();
+                    renderAll();
+                    showToast('Turno rimosso.', 'info');
+                }
+            );
+        }
+
+        function timeToMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function isNightMinute(minuteOfDay, nightStartMin, nightEndMin) {
+            if (nightStartMin === nightEndMin) return false;
+            if (nightStartMin < nightEndMin) {
+                return minuteOfDay >= nightStartMin && minuteOfDay < nightEndMin;
+            } else {
+                return minuteOfDay >= nightStartMin || minuteOfDay < nightEndMin;
+            }
+        }
+
+        /**
+         * Algoritmo di calcolo granulare minuto-per-minuto per singolo turno o giustificativo
+         */
+        function calculateShiftBreakdown(shift) {
+            const rate = config.baseRate;
+            const shiftType = shift.type || 'work';
+
+            // Gestione Ferie e Permessi Retribuiti (pagati al 100% della tariffa base)
+            if (shiftType === 'vacation' || shiftType === 'leave') {
+                const leaveMin = shift.leaveMinutes || Math.round(config.stdHours * 60);
+                const payLeave = (leaveMin / 60) * rate;
+                return {
+                    totalMinutes: leaveMin,
+                    ordinaryDayMin: 0,
+                    ordinaryNightMin: 0,
+                    ordinaryHolidayMin: 0,
+                    otStdMin: 0,
+                    otNightMin: 0,
+                    otHolidayMin: 0,
+                    vacationMin: shiftType === 'vacation' ? leaveMin : 0,
+                    leaveMin: shiftType === 'leave' ? leaveMin : 0,
+                    payOrdDay: 0,
+                    payOrdNight: 0,
+                    payOrdHoliday: 0,
+                    payOtStd: 0,
+                    payOtNight: 0,
+                    payOtHoliday: 0,
+                    payVacation: shiftType === 'vacation' ? payLeave : 0,
+                    payLeave: shiftType === 'leave' ? payLeave : 0,
+                    totalPay: payLeave,
+                    basePayEquivalent: payLeave
+                };
+            }
+
+            const startMin = timeToMinutes(shift.start);
+            let endMin = timeToMinutes(shift.end);
+
+            if (endMin <= startMin) {
+                endMin += 1440;
+            }
+
+            const grossMinutes = endMin - startMin;
+            const netMinutes = Math.max(0, grossMinutes - (shift.breakMin || 0));
+
+            if (netMinutes === 0) {
+                return {
+                    totalMinutes: 0,
+                    ordinaryDayMin: 0,
+                    ordinaryNightMin: 0,
+                    ordinaryHolidayMin: 0,
+                    otStdMin: 0,
+                    otNightMin: 0,
+                    otHolidayMin: 0,
+                    vacationMin: 0,
+                    leaveMin: 0,
+                    payOrdDay: 0,
+                    payOrdNight: 0,
+                    payOrdHoliday: 0,
+                    payOtStd: 0,
+                    payOtNight: 0,
+                    payOtHoliday: 0,
+                    payVacation: 0,
+                    payLeave: 0,
+                    totalPay: 0,
+                    basePayEquivalent: 0
+                };
+            }
+
+            const nightStartMin = timeToMinutes(config.nightStart);
+            const nightEndMin = timeToMinutes(config.nightEnd);
+            const stdThresholdMin = Math.round(config.stdHours * 60);
+
+            const breakMin = Math.min(shift.breakMin || 0, grossMinutes);
+            const breakStartOffset = Math.floor((grossMinutes - breakMin) / 2);
+            const breakEndOffset = breakStartOffset + breakMin;
+
+            let workedCount = 0;
+            let ordinaryDayMin = 0;
+            let ordinaryNightMin = 0;
+            let ordinaryHolidayMin = 0;
+            let otStdMin = 0;
+            let otNightMin = 0;
+            let otHolidayMin = 0;
+
+            for (let offset = 0; offset < grossMinutes; offset++) {
+                if (offset >= breakStartOffset && offset < breakEndOffset) {
+                    continue;
+                }
+
+                const currentMod = (startMin + offset) % 1440;
+                const isNight = shift.autoNight && isNightMinute(currentMod, nightStartMin, nightEndMin);
+                const isOvertime = workedCount >= stdThresholdMin;
+
+                if (!isOvertime) {
+                    if (shift.isHoliday) {
+                        ordinaryHolidayMin++;
+                    } else if (isNight) {
+                        ordinaryNightMin++;
+                    } else {
+                        ordinaryDayMin++;
+                    }
+                } else {
+                    if (shift.isHoliday || shift.overtimeType === 'holiday') {
+                        otHolidayMin++;
+                    } else if (isNight || shift.overtimeType === 'night') {
+                        otNightMin++;
+                    } else {
+                        otStdMin++;
+                    }
+                }
+
+                workedCount++;
+            }
+
+            const payOrdDay     = (ordinaryDayMin / 60) * rate;
+            const payOrdNight   = (ordinaryNightMin / 60) * rate * (1 + config.nightPct / 100);
+            const payOrdHoliday = (ordinaryHolidayMin / 60) * rate * (1 + config.holidayPct / 100);
+            const payOtStd      = (otStdMin / 60) * rate * (1 + config.otStdPct / 100);
+            const payOtNight    = (otNightMin / 60) * rate * (1 + config.otNightPct / 100);
+            const payOtHoliday  = (otHolidayMin / 60) * rate * (1 + config.otHolidayPct / 100);
+
+            const totalPay = payOrdDay + payOrdNight + payOrdHoliday + payOtStd + payOtNight + payOtHoliday;
+            const basePayEquivalent = (netMinutes / 60) * rate;
+
+            return {
+                totalMinutes: netMinutes,
+                ordinaryDayMin,
+                ordinaryNightMin,
+                ordinaryHolidayMin,
+                otStdMin,
+                otNightMin,
+                otHolidayMin,
+                vacationMin: 0,
+                leaveMin: 0,
+                payOrdDay,
+                payOrdNight,
+                payOrdHoliday,
+                payOtStd,
+                payOtNight,
+                payOtHoliday,
+                payVacation: 0,
+                payLeave: 0,
+                totalPay,
+                basePayEquivalent
+            };
+        }
+
+        function formatMinutes(totalMin) {
+            const h = Math.floor(totalMin / 60);
+            const m = Math.round(totalMin % 60);
+            return `${h}h ${String(m).padStart(2, '0')}m`;
+        }
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('it-IT', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(val);
+        }
+
+        function formatDateIT(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+            return `${days[dateObj.getDay()]} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+        }
+
+        /**
+         * Renderizza KPI, Riepilogo Voci e Tabella Turni
+         */
+        function renderAll() {
+            const selectedMonth = document.getElementById('month-filter').value;
+            const filteredShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+
+            const totals = {
+                shiftsCount: filteredShifts.length,
+                totalMinutes: 0,
+                ordinaryDayMin: 0,
+                ordinaryNightMin: 0,
+                ordinaryHolidayMin: 0,
+                otStdMin: 0,
+                otNightMin: 0,
+                otHolidayMin: 0,
+                vacationMin: 0,
+                leaveMin: 0,
+                payOrdDay: 0,
+                payOrdNight: 0,
+                payOrdHoliday: 0,
+                payOtStd: 0,
+                payOtNight: 0,
+                payOtHoliday: 0,
+                payVacation: 0,
+                payLeave: 0,
+                totalPay: 0,
+                basePayEquivalent: 0
+            };
+
+            const tbody = document.getElementById('shifts-table-body');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+
+            if (filteredShifts.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filteredShifts.forEach(shift => {
+                const res = calculateShiftBreakdown(shift);
+
+                totals.totalMinutes += res.totalMinutes;
+                totals.ordinaryDayMin += res.ordinaryDayMin;
+                totals.ordinaryNightMin += res.ordinaryNightMin;
+                totals.ordinaryHolidayMin += res.ordinaryHolidayMin;
+                totals.otStdMin += res.otStdMin;
+                totals.otNightMin += res.otNightMin;
+                totals.otHolidayMin += res.otHolidayMin;
+                totals.vacationMin += res.vacationMin;
+                totals.leaveMin += res.leaveMin;
+                totals.payOrdDay += res.payOrdDay;
+                totals.payOrdNight += res.payOrdNight;
+                totals.payOrdHoliday += res.payOrdHoliday;
+                totals.payOtStd += res.payOtStd;
+                totals.payOtNight += res.payOtNight;
+                totals.payOtHoliday += res.payOtHoliday;
+                totals.payVacation += res.payVacation;
+                totals.payLeave += res.payLeave;
+                totals.totalPay += res.totalPay;
+                totals.basePayEquivalent += res.basePayEquivalent;
+
+                const shiftType = shift.type || 'work';
+                const badges = [];
+                if (shiftType === 'vacation') {
+                    badges.push(`<span class="badge badge-emerald">Ferie Retribuite</span>`);
+                } else if (shiftType === 'leave') {
+                    badges.push(`<span class="badge badge-emerald">Permesso / ROL</span>`);
+                } else {
+                    if (res.ordinaryNightMin > 0) {
+                        badges.push(`<span class="badge badge-indigo">Notte ${formatMinutes(res.ordinaryNightMin)} (+${config.nightPct}%)</span>`);
+                    }
+                    if (res.ordinaryHolidayMin > 0) {
+                        badges.push(`<span class="badge badge-rose">Festivo ${formatMinutes(res.ordinaryHolidayMin)} (+${config.holidayPct}%)</span>`);
+                    }
+                    if (res.otStdMin > 0) {
+                        badges.push(`<span class="badge badge-amber">Straord. ${formatMinutes(res.otStdMin)} (+${config.otStdPct}%)</span>`);
+                    }
+                    if (res.otNightMin > 0) {
+                        badges.push(`<span class="badge badge-purple">Str. Notte ${formatMinutes(res.otNightMin)} (+${config.otNightPct}%)</span>`);
+                    }
+                    if (res.otHolidayMin > 0) {
+                        badges.push(`<span class="badge badge-pink">Str. Fest. ${formatMinutes(res.otHolidayMin)} (+${config.otHolidayPct}%)</span>`);
+                    }
+                    if (badges.length === 0) {
+                        badges.push(`<span style="font-size:0.75rem; color:var(--text-muted);">Solo ordinario</span>`);
+                    }
+                }
+
+                const timeSubtitle = shiftType === 'work'
+                    ? `${shift.start} - ${shift.end} ${shift.breakMin > 0 ? `(pausa ${shift.breakMin}m)` : ''}`
+                    : (shiftType === 'vacation' ? 'Giornata di Ferie' : 'Permesso Retribuito');
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight:700;">${formatDateIT(shift.date)}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.15rem;">${timeSubtitle}</div>
+                        ${shift.notes ? `<div style="font-size:0.75rem; color:var(--primary-text); margin-top:0.2rem; font-style:italic; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHTML(shift.notes)}</div>` : ''}
+                    </td>
+                    <td style="font-weight:600;" class="nowrap">
+                        ${formatMinutes(res.totalMinutes)}
+                    </td>
+                    <td>
+                        <div class="badge-wrap">
+                            ${badges.join('')}
+                        </div>
+                    </td>
+                    <td class="text-right nowrap" style="font-weight:700;">
+                        ${formatCurrency(res.totalPay)}
+                    </td>
+                    <td class="text-center">
+                        <button onclick="deleteShift('${shift.id}')" title="Elimina turno" class="btn btn-icon-del">
+                            <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const extraMinutes = totals.ordinaryNightMin + totals.ordinaryHolidayMin + totals.otStdMin + totals.otNightMin + totals.otHolidayMin;
+            const totalLeaveMin = totals.vacationMin + totals.leaveMin;
+            const bonusPay = Math.max(0, totals.totalPay - totals.basePayEquivalent);
+            const avgRate = totals.totalMinutes > 0 ? (totals.totalPay / (totals.totalMinutes / 60)) : 0;
+
+            document.getElementById('kpi-total-pay').textContent = formatCurrency(totals.totalPay);
+            document.getElementById('kpi-avg-rate').textContent = `Media effettiva: ${formatCurrency(avgRate)} / ora`;
+            document.getElementById('kpi-total-hours').textContent = formatMinutes(totals.totalMinutes);
+            document.getElementById('kpi-days-count').textContent = totalLeaveMin > 0
+                ? `${totals.shiftsCount} voci (di cui ${formatMinutes(totalLeaveMin)} ferie/perm.)`
+                : `${totals.shiftsCount} ${totals.shiftsCount === 1 ? 'turno registrato' : 'turni registrati'} nel mese`;
+            document.getElementById('kpi-extra-hours').textContent = formatMinutes(extraMinutes);
+            document.getElementById('kpi-ordinary-hours').textContent = `Ordinarie diurne: ${formatMinutes(totals.ordinaryDayMin)}`;
+            document.getElementById('kpi-bonus-pay').textContent = `+ ${formatCurrency(bonusPay)}`;
+
+            renderBreakdownCards(totals);
+        }
+
+        function renderBreakdownCards(totals) {
+            const container = document.getElementById('breakdown-container');
+            const items = [
+                { label: 'Ore Ordinarie Diurne', pct: 'Base', min: totals.ordinaryDayMin, pay: totals.payOrdDay },
+                { label: 'Maggiorazione Notturna', pct: `+${config.nightPct}%`, min: totals.ordinaryNightMin, pay: totals.payOrdNight },
+                { label: 'Maggiorazione Festiva', pct: `+${config.holidayPct}%`, min: totals.ordinaryHolidayMin, pay: totals.payOrdHoliday },
+                { label: 'Straordinario Feriale', pct: `+${config.otStdPct}%`, min: totals.otStdMin, pay: totals.payOtStd },
+                { label: 'Straordinario Notturno', pct: `+${config.otNightPct}%`, min: totals.otNightMin, pay: totals.payOtNight },
+                { label: 'Straordinario Festivo', pct: `+${config.otHolidayPct}%`, min: totals.otHolidayMin, pay: totals.payOtHoliday },
+                { label: 'Ferie Retribuite', pct: '100% Base', min: totals.vacationMin, pay: totals.payVacation },
+                { label: 'Permessi Retribuiti / ROL', pct: '100% Base', min: totals.leaveMin, pay: totals.payLeave }
+            ];
+
+            container.innerHTML = items.map(item => `
+                <div class="breakdown-item">
+                    <div>
+                        <div style="font-weight:600; font-size:0.82rem;">${item.label}</div>
+                        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">${formatMinutes(item.min)} • Tariffa ${item.pct}</div>
+                    </div>
+                    <div style="font-weight:700; font-size:0.875rem;" class="nowrap">
+                        ${formatCurrency(item.pay)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copySummaryToClipboard() {
+            const selectedMonth = document.getElementById('month-filter').value;
+            const totalPay = document.getElementById('kpi-total-pay').textContent;
+            const totalHours = document.getElementById('kpi-total-hours').textContent;
+            const extraHours = document.getElementById('kpi-extra-hours').textContent;
+            const bonusPay = document.getElementById('kpi-bonus-pay').textContent;
+
+            const text = `RIEPILOGO ORE E STIPENDIO (${selectedMonth})\n` +
+                         `----------------------------------------\n` +
+                         `Paga Base Oraria: ${formatCurrency(config.baseRate)}\n` +
+                         `Ore Totali Lavorate: ${totalHours}\n` +
+                         `Ore con Maggiorazione: ${extraHours}\n` +
+                         `Valore Maggiorazioni: ${bonusPay}\n` +
+                         `TOTALE LORDO STIMATO: ${totalPay}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Riepilogo copiato negli appunti!', 'success');
+            } catch (err) {
+                showToast('Impossibile copiare il testo.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function exportCSV() {
+            const selectedMonth = document.getElementById('month-filter').value;
+            const filteredShifts = shifts.filter(s => s.date.startsWith(selectedMonth));
+
+            if (filteredShifts.length === 0) {
+                showToast('Nessun turno da esportare in questo mese.', 'info');
+                return;
+            }
+
+            const headers = ['Data', 'Tipo', 'Inizio', 'Fine', 'Pausa (min)', 'Ore Totali', 'Ordinarie Diurne', 'Notturne', 'Festive', 'Straord. Feriale', 'Straord. Notturno', 'Straord. Festivo', 'Ferie', 'Permessi', 'Importo (€)', 'Note'];
+            const rows = filteredShifts.map(s => {
+                const r = calculateShiftBreakdown(s);
+                const tipoLabel = s.type === 'vacation' ? 'Ferie' : (s.type === 'leave' ? 'Permesso' : 'Lavoro');
+                return [
+                    s.date,
+                    tipoLabel,
+                    s.type === 'work' || !s.type ? s.start : '-',
+                    s.type === 'work' || !s.type ? s.end : '-',
+                    s.breakMin || 0,
+                    (r.totalMinutes / 60).toFixed(2),
+                    (r.ordinaryDayMin / 60).toFixed(2),
+                    (r.ordinaryNightMin / 60).toFixed(2),
+                    (r.ordinaryHolidayMin / 60).toFixed(2),
+                    (r.otStdMin / 60).toFixed(2),
+                    (r.otNightMin / 60).toFixed(2),
+                    (r.otHolidayMin / 60).toFixed(2),
+                    (r.vacationMin / 60).toFixed(2),
+                    (r.leaveMin / 60).toFixed(2),
+                    r.totalPay.toFixed(2),
+                    `"${(s.notes || '').replace(/"/g, '""')}"`
+                ].join(';');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Report_Ore_Stipendio_${selectedMonth}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV scaricato con successo!', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const typeClass = type === 'success' ? 'toast-success' : (type === 'error' ? 'toast-error' : 'toast-info');
+            toast.className = `toast ${typeClass}`;
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            modal.classList.add('open');
+
+            const close = () => modal.classList.remove('open');
+
+            document.getElementById('confirm-cancel').onclick = close;
+            document.getElementById('confirm-ok').onclick = () => {
+                close();
+                onConfirm();
+            };
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
